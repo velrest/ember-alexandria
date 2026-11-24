@@ -141,6 +141,14 @@ export default class SingleDocumentDetailsComponent extends Component {
     return url ? QRCode.toDataURL(url, { quality: 1 }) : null;
   });
 
+  // The legally required label and explanation of the signature level, a
+  // host may translate further backends
+  get hasSignatureLabel() {
+    return this.intl.exists(
+      `alexandria.esign.sign-label.${this.config.signatureBackend}`,
+    );
+  }
+
   get locale() {
     return this.intl.primaryLocale.split("-")[0];
   }
@@ -169,6 +177,23 @@ export default class SingleDocumentDetailsComponent extends Component {
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       ].includes(this.args.document.latestFile?.value?.mimeType)
     );
+  }
+
+  get displaySignButton() {
+    return this.config.enableSignatures && this.args.document.canSign;
+  }
+
+  // The buttons are in two columns, delete takes a whole row unless it fits
+  // next to the last button (e.g. "Sign")
+  get deleteButtonFullWidth() {
+    const buttonsBefore = [
+      this.displayWebDAVButton,
+      this.displayConvertButton,
+      true, // copy
+      true, // replace
+      this.displaySignButton,
+    ].filter(Boolean).length;
+    return buttonsBefore % 2 === 0;
   }
 
   @action updateDocumentTitle({ target: { value: title } }) {
